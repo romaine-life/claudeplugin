@@ -19,11 +19,11 @@ It was agent-tools' `claudeplugin` package until shared packages got repositorie
 ## Using it
 
 ```text
-require github.com/romaine-life/claudeplugin v0.1.0
+require forgejo.romaine.life/romaine-life/claudeplugin v0.1.0
 ```
 
 ```go
-import "github.com/romaine-life/claudeplugin"
+import "forgejo.romaine.life/romaine-life/claudeplugin"
 
 if unless != "" && claudeplugin.LoadedHere(unless) {
 	return // the new plugin runs this hook

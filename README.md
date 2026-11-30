@@ -26,7 +26,7 @@ require forgejo.romaine.life/romaine-life/claudeplugin v0.1.0
 import "forgejo.romaine.life/romaine-life/claudeplugin"
 
 if unless != "" && claudeplugin.LoadedHere(unless) {
-	return // the new plugin runs this hook
+    return // the new plugin runs this hook
 }
 ```
 

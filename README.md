@@ -1,5 +1,9 @@
 # claudeplugin
 
+> A library of [ordos](https://forgejo.romaine.life/ordos/ordos): ordos is its first consumer,
+> and what ordos needs decides a change here. Repositories outside ordos use it too, from
+> `forgejo.romaine.life/ordos/claudeplugin`; what they need comes second.
+
 Says which Claude Code plugins the window running a hook loaded.
 
 The home PCs load each app's plugin from its folder in `CLAUDE_CODE_PLUGIN_DIRS`
@@ -19,11 +23,11 @@ It was agent-tools' `claudeplugin` package until shared packages got repositorie
 ## Using it
 
 ```text
-require forgejo.romaine.life/romaine-life/claudeplugin v0.1.0
+require forgejo.romaine.life/ordos/claudeplugin v0.1.0
 ```
 
 ```go
-import "forgejo.romaine.life/romaine-life/claudeplugin"
+import "forgejo.romaine.life/ordos/claudeplugin"
 
 if unless != "" && claudeplugin.LoadedHere(unless) {
     return // the new plugin runs this hook

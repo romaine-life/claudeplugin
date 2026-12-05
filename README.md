@@ -34,9 +34,23 @@ if unless != "" && claudeplugin.LoadedHere(unless) {
 }
 ```
 
+## Rust
+
+The same in Rust: the crate `claudeplugin` in `rust/`
+([ATT-145](https://openproject.home.romaine.life/wp/ATT-145)), `loaded(dirs, name)` and
+`loaded_here(name)`, which the Rust claude-pane takes. The Go stays beside it while tmux-strip's
+Go imports it.
+
+```toml
+claudeplugin = { git = "https://forgejo.romaine.life/ordos/claudeplugin", tag = "<this repo's newest tag>" }
+```
+
 ## Testing
 
-`go test ./...`.
+`go test ./...` and `cargo test`. The comparison with the Go: `CMP_DIR=<folder> go test ./compare`
+records the Go's answers (2,210 cases, with the host's list separator, so Windows and Linux
+each record their own), then `CMP_DIR=<folder> cargo test --test compare -- --nocapture` runs
+each through the Rust and fails on any difference.
 
 ## Shipping
 

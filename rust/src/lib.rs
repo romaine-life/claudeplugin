@@ -55,8 +55,16 @@ mod tests {
         let cases = [
             (home.clone(), "at-home-tools", true),
             (home.clone(), "agent-tools", false),
-            (format!(r"{home}{sep}C:\Program Files\at-home\claude-plugins\agent-tools\"), "agent-tools", true),
-            (format!("{home}{sep}C:/Program Files/at-home/claude-plugins/Agent-Tools"), "agent-tools", true),
+            (
+                format!(r"{home}{sep}C:\Program Files\at-home\claude-plugins\agent-tools\"),
+                "agent-tools",
+                true,
+            ),
+            (
+                format!("{home}{sep}C:/Program Files/at-home/claude-plugins/Agent-Tools"),
+                "agent-tools",
+                true,
+            ),
             (r"C:\x\not-agent-tools".to_string(), "agent-tools", false),
             (String::new(), "agent-tools", false),
             (home.clone(), "", false),

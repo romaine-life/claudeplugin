@@ -22,24 +22,10 @@ It was agent-tools' `claudeplugin` package until shared packages got repositorie
 
 ## Using it
 
-```text
-require forgejo.romaine.life/ordos/claudeplugin v0.1.0
-```
-
-```go
-import "forgejo.romaine.life/ordos/claudeplugin"
-
-if unless != "" && claudeplugin.LoadedHere(unless) {
-    return // the new plugin runs this hook
-}
-```
-
-## Rust
-
-The same in Rust: the crate `claudeplugin` in `rust/`
-([ATT-145](https://openproject.home.romaine.life/wp/ATT-145)), `loaded(dirs, name)` and
-`loaded_here(name)`, which the Rust claude-pane takes. The Go stays beside it while tmux-strip's
-Go imports it.
+The crate `claudeplugin` in `rust/` ([ATT-145](https://openproject.home.romaine.life/wp/ATT-145)),
+`loaded(dirs, name)` and `loaded_here(name)`. The Go package it was converted from went with
+[ORD-50](https://openproject.home.romaine.life/wp/ORD-50), once no Go program imported it;
+v0.1.2 is the last tag with it.
 
 ```toml
 claudeplugin = { git = "https://forgejo.romaine.life/ordos/claudeplugin", tag = "<this repo's newest tag>" }
@@ -47,15 +33,13 @@ claudeplugin = { git = "https://forgejo.romaine.life/ordos/claudeplugin", tag = 
 
 ## Testing
 
-`go test ./...` and `cargo test`. The comparison with the Go: `CMP_DIR=<folder> go test ./compare`
-records the Go's answers (2,210 cases, with the host's list separator, so Windows and Linux
-each record their own), then `CMP_DIR=<folder> cargo test --test compare -- --nocapture` runs
-each through the Rust and fails on any difference.
+`cargo test`. The comparison with the Go: `compare/` is the Go's recorder, a module of its own
+that takes the Go package at v0.1.2. `CMP_DIR=<folder> go test ./...` there records the Go's
+answers (2,210 cases, with the host's list separator, so Windows and Linux each record their
+own), then `CMP_DIR=<folder> cargo test --test compare -- --nocapture` runs each through the
+Rust and fails on any difference.
 
 ## Shipping
 
-A library: the `release-module` topic in
-[pipeline-templates](https://forgejo.romaine.life/romaine-life/pipeline-templates)' `fleet.json`
-tags each merge that changes the code, and every fleet repository whose `go.mod` requires it
-gets a take-up. Forgejo pushes it to its public GitHub copy, which `proxy.golang.org` serves to
-builds outside CI.
+A library: the `release-module` topic tags each merge that changes the code, and a user takes
+the crate by that tag.

@@ -1,6 +1,6 @@
 [package]
 name = "claudeplugin"
-version = "0.1.0"
+version = "0.1.4"
 edition = "2024"
 description = "Which Claude Code plugins the window running a hook loaded, as the Go package forgejo.romaine.life/ordos/claudeplugin says"
 license = "MIT"
@@ -9,8 +9,8 @@ publish = false
 
 [dependencies]
 # Go's filepath.SplitList (Windows' quoting included), strings.TrimSpace and EqualFold.
-gopath = { git = "https://forgejo.romaine.life/ordos/gopath", tag = "v0.1.5" }
-gostrings = { git = "https://forgejo.romaine.life/ordos/gostrings", tag = "v0.1.7" }
+gopath = { git = "https://forgejo.romaine.life/ordos/gopath" }
+gostrings = { git = "https://forgejo.romaine.life/ordos/gostrings" }
 
 [dev-dependencies]
 # The comparison reads the Go recorder's cases (compare/compare_test.go).

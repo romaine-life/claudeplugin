@@ -22,7 +22,10 @@ fn compare_with_go() {
             println!("DIFFERS {c}: Rust {got}");
         }
     }
-    println!("claudeplugin: {} cases compared, {differ} differ", cases.len());
+    println!(
+        "claudeplugin: {} cases compared, {differ} differ",
+        cases.len()
+    );
     assert!(!cases.is_empty(), "no cases in {dir}");
     assert_eq!(differ, 0);
 }

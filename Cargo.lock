@@ -7,16 +7,16 @@ name = "claudeplugin"
 version = "0.1.0"
 dependencies = [
  "gopath",
- "gostrings",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings)",
  "serde_json",
 ]
 
 [[package]]
 name = "gopath"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/gopath?tag=v0.1.5#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
+source = "git+https://forgejo.romaine.life/ordos/gopath#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
 dependencies = [
- "gostrings",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7)",
  "windows-sys",
 ]
 
@@ -24,6 +24,11 @@ dependencies = [
 name = "gostrings"
 version = "0.1.0"
 source = "git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7#324b93a86544bc82c9b32c5fd41f71042534157a"
+
+[[package]]
+name = "gostrings"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/ordos/gostrings#324b93a86544bc82c9b32c5fd41f71042534157a"
 
 [[package]]
 name = "itoa"

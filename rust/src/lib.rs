@@ -8,8 +8,6 @@
 //! old entry is given `--unless-plugin <new app>`, so a window that loaded both runs the
 //! hook once, and a window that loaded only the old plugin still runs it.
 
-use gostrings::strings::{equal_fold, trim_right, trim_space};
-
 /// The environment variable Claude Code reads its plugin folders from.
 pub const DIRS: &str = "CLAUDE_CODE_PLUGIN_DIRS";
 
@@ -21,8 +19,8 @@ pub fn loaded(dirs: &str, name: &str) -> bool {
         return false;
     }
     gopath::split_list(dirs).iter().any(|dir| {
-        let dir = trim_right(trim_space(dir), r"/\");
-        !dir.is_empty() && equal_fold(last_element(dir), name)
+        let dir = dir.trim().trim_end_matches(['/', '\\']);
+        !dir.is_empty() && last_element(dir).to_lowercase() == name.to_lowercase()
     })
 }
 

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"forgejo.romaine.life/ordos/claudeplugin"
+	"forgejo.romaine.life/ix/claudeplugin"
 )
 
 func TestRecord(t *testing.T) {

@@ -7,28 +7,28 @@ name = "claudeplugin"
 version = "0.1.4"
 dependencies = [
  "gopath",
- "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings)",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ix/gostrings)",
  "serde_json",
 ]
 
 [[package]]
 name = "gopath"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/gopath#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
+source = "git+https://forgejo.romaine.life/ix/gopath#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
 dependencies = [
- "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7)",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ix/gostrings?tag=v0.1.7)",
  "windows-sys",
 ]
 
 [[package]]
 name = "gostrings"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7#324b93a86544bc82c9b32c5fd41f71042534157a"
+source = "git+https://forgejo.romaine.life/ix/gostrings?tag=v0.1.7#324b93a86544bc82c9b32c5fd41f71042534157a"
 
 [[package]]
 name = "gostrings"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/gostrings#324b93a86544bc82c9b32c5fd41f71042534157a"
+source = "git+https://forgejo.romaine.life/ix/gostrings#324b93a86544bc82c9b32c5fd41f71042534157a"
 
 [[package]]
 name = "itoa"

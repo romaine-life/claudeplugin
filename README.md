@@ -1,8 +1,8 @@
 # claudeplugin
 
-> A library of [ordos](https://forgejo.romaine.life/ordos/ordos): ordos is its first consumer,
+> A library of [ordos](https://forgejo.romaine.life/ix/ix): ordos is its first consumer,
 > and what ordos needs decides a change here. Repositories outside ordos use it too, from
-> `forgejo.romaine.life/ordos/claudeplugin`; what they need comes second.
+> `forgejo.romaine.life/ix/claudeplugin`; what they need comes second.
 
 Says which Claude Code plugins the window running a hook loaded.
 
@@ -28,7 +28,7 @@ The crate `claudeplugin` in `rust/` ([ATT-145](https://openproject.home.romaine.
 v0.1.2 is the last tag with it.
 
 ```toml
-claudeplugin = { git = "https://forgejo.romaine.life/ordos/claudeplugin", tag = "<this repo's newest tag>" }
+claudeplugin = { git = "https://forgejo.romaine.life/ix/claudeplugin", tag = "<this repo's newest tag>" }
 ```
 
 ## Testing

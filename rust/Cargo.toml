@@ -2,15 +2,15 @@
 name = "claudeplugin"
 version = "0.1.4"
 edition = "2024"
-description = "Which Claude Code plugins the window running a hook loaded, as the Go package forgejo.romaine.life/ordos/claudeplugin says"
+description = "Which Claude Code plugins the window running a hook loaded, as the Go package forgejo.romaine.life/ix/claudeplugin says"
 license = "MIT"
-repository = "https://forgejo.romaine.life/ordos/claudeplugin"
+repository = "https://forgejo.romaine.life/ix/claudeplugin"
 publish = false
 
 [dependencies]
 # Go's filepath.SplitList (Windows' quoting included), strings.TrimSpace and EqualFold.
-gopath = { git = "https://forgejo.romaine.life/ordos/gopath" }
-gostrings = { git = "https://forgejo.romaine.life/ordos/gostrings" }
+gopath = { git = "https://forgejo.romaine.life/ix/gopath" }
+gostrings = { git = "https://forgejo.romaine.life/ix/gostrings" }
 
 [dev-dependencies]
 # The comparison reads the Go recorder's cases (compare/compare_test.go).

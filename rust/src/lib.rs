@@ -1,5 +1,5 @@
 //! Which Claude Code plugins the window running a hook loaded: the Go package
-//! `forgejo.romaine.life/ordos/claudeplugin` in Rust (ATT-145).
+//! `forgejo.romaine.life/ix/claudeplugin` in Rust (ATT-145).
 //!
 //! The home PCs load each app's plugin from its folder in `CLAUDE_CODE_PLUGIN_DIRS`
 //! (`C:\Program Files\at-home\claude-plugins\<app>`), which Claude reads once at start and

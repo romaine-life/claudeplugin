@@ -1,41 +1,68 @@
 # claudeplugin
 
-> A library of [ordos](https://forgejo.romaine.life/ix/ix): ordos is its first consumer,
-> and what ordos needs decides a change here. Repositories outside ordos use it too, from
-> `forgejo.romaine.life/ix/claudeplugin`; what they need comes second.
+> A library of [ix](https://forgejo.romaine.life/ix/ix), the world: ix is its first consumer,
+> and what ix needs decides a change here.
 
 Says which Claude Code plugins the window running a hook loaded.
 
 The home PCs load each app's plugin from its folder in `CLAUDE_CODE_PLUGIN_DIRS`
 (`C:\Program Files\at-home\claude-plugins\<app>`), which Claude reads once at start and passes
 to every hook it runs. While a hook moves from one app's plugin to another's (AHT-255:
-claude-pane and tmux-strip from at-home-tools' plugin to their own), the old entry is given
+claude-pane and strip from at-home-tools' plugin to their own), the old entry is given
 `--unless-plugin <new app>`, so a window that loaded both runs the hook once, and a window that
 loaded only the old plugin still runs it.
 
-- `Loaded(dirs, name)`: whether the plugin folder list `dirs` holds app `name`'s plugin.
-- `LoadedHere(name)`: the same for this process's `CLAUDE_CODE_PLUGIN_DIRS`.
-
-It was agent-tools' `claudeplugin` package until shared packages got repositories of their own
-([AGT-85](https://openproject.home.romaine.life/wp/AGT-85),
+A component of the ix world, in C ([ORD-169](https://openproject.home.romaine.life/wp/ORD-169),
+ORD-129). The Rust it was ported from is in this repository's history up to `1365fdc`, and the Go
+package before it at v0.1.2. It was agent-tools' `claudeplugin` package until shared packages got
+repositories of their own ([AGT-85](https://openproject.home.romaine.life/wp/AGT-85),
 [AHT-258](https://openproject.home.romaine.life/wp/AHT-258)).
 
 ## Using it
 
-The crate `claudeplugin` in `rust/` ([ATT-145](https://openproject.home.romaine.life/wp/ATT-145)),
-`loaded(dirs, name)` and `loaded_here(name)`. The Go package it was converted from went with
-[ORD-50](https://openproject.home.romaine.life/wp/ORD-50), once no Go program imported it;
-v0.1.2 is the last tag with it.
+```c
+#include "claudeplugin.h"
 
-```toml
-claudeplugin = { git = "https://forgejo.romaine.life/ix/claudeplugin", tag = "<this repo's newest tag>" }
+if (claudeplugin_loaded_here(STR("agent-tools"))) { ... }
 ```
+
+| Call | Says |
+| --- | --- |
+| `claudeplugin_loaded(str dirs, str name)` | Whether the plugin folder list `dirs` holds app `name`'s plugin |
+| `claudeplugin_loaded_here(str name)` | The same for this process's `CLAUDE_CODE_PLUGIN_DIRS` |
+| `CLAUDEPLUGIN_DIRS` | `CLAUDE_CODE_PLUGIN_DIRS` |
+| `CLAUDEPLUGIN_LIST_SEPARATOR` | `;` on Windows, `:` elsewhere |
+
+A folder's name is its last element under either separator, trimmed of space and trailing
+separators, compared without regard to case; an empty name is never loaded. The list splits as a
+PATH-style list does: on Windows a `;` inside double quotes doesn't split, and the quotes are
+dropped.
+
+- **Its prefix is `claudeplugin_`** (`CLAUDEPLUGIN_` for macros), in the `prefix` file the house
+  checker reads.
+- **It uses ix/base** (the `uses` file): `str` and `struct buf`. `claudeplugin_loaded` allocates
+  only for an entry holding quotes, and gives it back before it returns.
+- **Its one OS call is in `src/os.c`,** marked `// house: os` (the exception kb
+  c-world-platforms makes for a small library whose Rust called the OS itself): reading the
+  variable, on Windows from the wide environment converted to UTF-8 (kb c-world-unicode).
+
+Where it differs from the Rust: space is ASCII's (space, tab, newline, vertical tab, form feed,
+carriage return), and case is folded for ASCII letters only. The Rust took both from gostrings, the
+port of Go's strings package, which isn't ported (ORD-112). Plugin folders are app names, which
+are ASCII.
 
 ## Testing
 
-`cargo test`.
+With Ammon and its pinned toolchain (romaine-life/ammon), beside a checkout of ix/base:
 
-## Shipping
+    ammon . --name claudeplugin --with base=<ix/base checkout>
 
-A library: the `release-module` topic tags each merge that changes the code, and a user takes
-the crate by that tag.
+`test/claudeplugin_test.c` is the Rust's test (the Go's TestLoaded), with two cases of quoted
+entries on Windows, and a read of this process's own list.
+
+## How it ships
+
+As a component of the world: every pull request runs the C suite (pipeline-templates
+`suites/c`, topic `ci-c`): the build and tests under ASan and UBSan on Windows and Linux,
+LeakSanitizer and ThreadSanitizer on Linux, clang-tidy and the house checker. It ships inside
+ix.exe once the world is born (kb c-world-birth-playbook), not as a release of its own.

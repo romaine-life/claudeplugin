@@ -1,8 +1,8 @@
-// The Rust's test, carried over (the Go's TestLoaded): a folder is named by its last element, in
-// any case, under either separator, with a trailing separator or not.
+// The Rust's test, carried over (the Go's TestLoaded) onto Ammon's test harness: a folder is named
+// by its last element, in any case, under either separator, with a trailing separator or not.
 #include "claudeplugin.h"
 
-#include "check.h"
+#include <ammon_test.h>
 
 #define SEP_TEXT ((char[]){CLAUDEPLUGIN_LIST_SEPARATOR, '\0'})
 
@@ -12,7 +12,7 @@ struct loaded_case {
     bool want;
 };
 
-int main(void) {
+TEST(loaded) {
     char home[256], trailing[512], forward[512], blanks[8];
     snprintf(home, sizeof home,
              "C:\\Program Files\\at-home\\claude-plugins\\at-claude%sC:\\Program Files\\at-home\\claude-plugins\\at-home-tools",
@@ -37,11 +37,10 @@ int main(void) {
     };
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         const struct loaded_case *c = &cases[i];
-        if (claudeplugin_loaded(str_from(c->dirs), str_from(c->name)) != c->want) {
-            fprintf(stderr, "claudeplugin_loaded(\"%s\", \"%s\") is not %s\n", c->dirs, c->name, c->want ? "true" : "false");
-            CLAUDEPLUGIN_CHECK(false);
+        bool loaded = claudeplugin_loaded(str_from(c->dirs), str_from(c->name));
+        EXPECT_EQ(loaded, c->want);
+        if (loaded != c->want) {
+            printf("    in the case: claudeplugin_loaded(\"%s\", \"%s\")\n", c->dirs, c->name);
         }
     }
-    CLAUDEPLUGIN_CHECK(alloc_live() == 0);
-    return check_end("claudeplugin_test");
 }

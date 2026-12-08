@@ -58,8 +58,8 @@ With Ammon and its pinned toolchain (romaine-life/ammon), beside a checkout of i
 
     ammon . --name claudeplugin --with base=<ix/base checkout>
 
-`test/claudeplugin_test.c` is the Rust's test (the Go's TestLoaded), with two cases of quoted
-entries on Windows, and a read of this process's own list.
+`test/claudeplugin_test.c` is the Rust's test (the Go's TestLoaded) on Ammon's test harness, with
+two cases of quoted entries on Windows and one elsewhere, where a quote is part of the name.
 
 ## How it ships
 

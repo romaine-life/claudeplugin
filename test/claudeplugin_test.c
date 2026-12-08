@@ -33,6 +33,9 @@ TEST(loaded) {
         // A PATH-style list's quotes, as Go's filepath.SplitList read them on Windows.
         {"\"C:\\a;b\\agent-tools\";C:\\x", "agent-tools", true},
         {"C:\\x;\"C:\\a\"\\agent-tools", "agent-tools", true},
+#else
+        // Elsewhere a quote is part of the name, as Go's filepath.SplitList read it.
+        {"/opt/plugins/\"agent-tools\"", "agent-tools", false},
 #endif
     };
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
@@ -41,6 +44,7 @@ TEST(loaded) {
         EXPECT_EQ(loaded, c->want);
         if (loaded != c->want) {
             printf("    in the case: claudeplugin_loaded(\"%s\", \"%s\")\n", c->dirs, c->name);
+            fflush(stdout);
         }
     }
 }

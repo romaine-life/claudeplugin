@@ -49,8 +49,12 @@ static bool folder_is(str dir, str name) {
     return ascii_equal_fold(str_slice(dir, last, end - last), name);
 }
 
-// One entry of the list as it was written: on Windows its double quotes are dropped first.
+// One entry of the list as it was written: on Windows its double quotes are dropped first;
+// elsewhere a quote is part of the name, as Go's filepath.SplitList has it.
 static bool entry_is(str entry, str name) {
+#ifndef _WIN32
+    return folder_is(entry, name);
+#else
     if (str_find(entry, STR("\"")) == entry.len) {
         return folder_is(entry, name);
     }
@@ -64,6 +68,7 @@ static bool entry_is(str entry, str name) {
     bool is = folder_is(buf_str(&unquoted), name);
     buf_drop(&unquoted);
     return is;
+#endif
 }
 
 bool claudeplugin_loaded(str dirs, str name) {
@@ -71,17 +76,23 @@ bool claudeplugin_loaded(str dirs, str name) {
         return false;
     }
     size_t start = 0;
+#ifdef _WIN32
     bool quoted = false;
+#endif
     for (size_t i = 0; i <= dirs.len; i++) {
         if (i < dirs.len) {
             char c = dirs.ptr[i];
 #ifdef _WIN32
+            // A ';' inside double quotes doesn't split.
             if (c == '"') {
                 quoted = !quoted;
                 continue;
             }
+            if (quoted) {
+                continue;
+            }
 #endif
-            if (c != CLAUDEPLUGIN_LIST_SEPARATOR || quoted) {
+            if (c != CLAUDEPLUGIN_LIST_SEPARATOR) {
                 continue;
             }
         }

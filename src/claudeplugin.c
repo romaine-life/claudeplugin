@@ -1,8 +1,6 @@
 // Which Claude Code plugins the window running a hook loaded (claudeplugin.h).
 #include "claudeplugin.h"
 
-#include "claudeplugin_os.h"
-
 static bool is_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r';
 }
@@ -93,13 +91,4 @@ bool claudeplugin_loaded(str dirs, str name) {
         start = i + 1;
     }
     return false;
-}
-
-bool claudeplugin_loaded_here(str name) {
-    struct buf dirs;
-    buf_init(&dirs, alloc_heap());
-    claudeplugin_os_getenv(STR(CLAUDEPLUGIN_DIRS), &dirs);
-    bool loaded = claudeplugin_loaded(buf_str(&dirs), name);
-    buf_drop(&dirs);
-    return loaded;
 }

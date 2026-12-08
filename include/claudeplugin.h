@@ -21,14 +21,11 @@
 #define CLAUDEPLUGIN_LIST_SEPARATOR ':'
 #endif
 
-// Whether dirs (a CLAUDE_CODE_PLUGIN_DIRS value) names a plugin folder called name. A folder's
+// Whether dirs (a CLAUDE_CODE_PLUGIN_DIRS value, which the caller hands in: claudeplugin reads no
+// environment, kb c-world-strangers-enforced) names a plugin folder called name. A folder's
 // name is its last element under either separator, compared without regard to ASCII case, as
 // Windows names are; an empty name is never loaded. The list is split as a PATH-style list is:
 // on Windows a ';' inside double quotes doesn't split, and the quotes are dropped.
 bool claudeplugin_loaded(str dirs, str name);
-
-// claudeplugin_loaded for the window this process runs in: its CLAUDE_CODE_PLUGIN_DIRS, unset
-// being an empty list.
-bool claudeplugin_loaded_here(str name);
 
 #endif

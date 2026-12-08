@@ -23,13 +23,13 @@ repositories of their own ([AGT-85](https://openproject.home.romaine.life/wp/AGT
 ```c
 #include "claudeplugin.h"
 
-if (claudeplugin_loaded_here(STR("agent-tools"))) { ... }
+// dirs: the hook's CLAUDE_CODE_PLUGIN_DIRS, handed in by its caller.
+if (claudeplugin_loaded(dirs, STR("agent-tools"))) { ... }
 ```
 
 | Call | Says |
 | --- | --- |
 | `claudeplugin_loaded(str dirs, str name)` | Whether the plugin folder list `dirs` holds app `name`'s plugin |
-| `claudeplugin_loaded_here(str name)` | The same for this process's `CLAUDE_CODE_PLUGIN_DIRS` |
 | `CLAUDEPLUGIN_DIRS` | `CLAUDE_CODE_PLUGIN_DIRS` |
 | `CLAUDEPLUGIN_LIST_SEPARATOR` | `;` on Windows, `:` elsewhere |
 
@@ -42,9 +42,10 @@ dropped.
   checker reads.
 - **It uses ix/base** (the `uses` file): `str` and `struct buf`. `claudeplugin_loaded` allocates
   only for an entry holding quotes, and gives it back before it returns.
-- **Its one OS call is in `src/os.c`,** marked `// house: os` (the exception kb
-  c-world-platforms makes for a small library whose Rust called the OS itself): reading the
-  variable, on Windows from the wide environment converted to UTF-8 (kb c-world-unicode).
+- **It reads no environment and calls no OS.** The Rust's `loaded_here` read
+  `CLAUDE_CODE_PLUGIN_DIRS` itself; in the world only ix/platform reads the environment, for its
+  fixed list, and the value is handed in (kb c-world-strangers-enforced), so the caller passes it to
+  `claudeplugin_loaded`.
 
 Where it differs from the Rust: space is ASCII's (space, tab, newline, vertical tab, form feed,
 carriage return), and case is folded for ASCII letters only. The Rust took both from gostrings, the

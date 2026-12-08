@@ -42,8 +42,6 @@ int main(void) {
             CLAUDEPLUGIN_CHECK(false);
         }
     }
-    // This process's own list is read (whatever it holds), and an empty name is still never loaded.
-    CLAUDEPLUGIN_CHECK(!claudeplugin_loaded_here(STR("")));
     CLAUDEPLUGIN_CHECK(alloc_live() == 0);
     return check_end("claudeplugin_test");
 }

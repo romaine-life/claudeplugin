@@ -9,7 +9,9 @@ owner-guard's, claude-harness's scratchpad) and tuimail's MCP server, each a req
 `claude-acts-through-ix`).
 
 **Only a session ix starts has it.** Whoever starts Claude writes the folder with
-`claudeplugin_write` and names it with `--plugin-dir`, as claude-harness does. It is never put among
+`claudeplugin_write`, names it with `--plugin-dir`, and gives Claude `CLAUDE_HARNESS_SESSION`, the
+session its pane is marked with, as claude-harness does. Each request carries that in `X-Ix-Claude`,
+which is how ix knows the pane, after a `/clear` too. It is never put among
 the folders of `CLAUDE_CODE_PLUGIN_DIRS`, which every Claude session on the PC loads, Claude desktop's
 too: ix's tools aren't wired into a session outside it (kb `should-ix-tool-guard-run-session-outside`).
 

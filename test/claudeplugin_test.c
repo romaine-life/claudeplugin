@@ -56,6 +56,7 @@ TEST(every_hook_is_one_the_port_answers) {
     CHECK_EQ(count_of(hooks, STR("\"type\": ")), urls);
     CHECK_EQ(count_of(hooks, STR("\"type\": \"http\"")), urls);
     CHECK_EQ(count_of(hooks, STR("\"X-Ix\": ")), urls);
+    CHECK_EQ(count_of(hooks, STR("\"" CLAUDEPLUGIN_HEADER "\": \"$" CLAUDEPLUGIN_SESSION "\"")), urls);
     CHECK_EQ(count_of(hooks, STR("\"command\"")), (size_t)0);
     // Claude Code runs no HTTP hook on these two.
     CHECK_EQ(count_of(hooks, STR("\"SessionStart\"")), (size_t)0);
@@ -69,6 +70,7 @@ TEST(the_mcp_servers_are_the_ports) {
     char base[64];
     snprintf(base, sizeof base, "\"url\": \"http://127.0.0.1:%d/claude/mcp/", CLAUDEPLUGIN_PORT);
     CHECK_EQ(count_of(mcp, str_from(base)), (size_t)1);
+    CHECK_EQ(count_of(mcp, STR("\"" CLAUDEPLUGIN_HEADER "\": \"${" CLAUDEPLUGIN_SESSION "}\"")), (size_t)1);
     CHECK_EQ(count_of(mcp, STR("\"command\"")), (size_t)0);
 }
 

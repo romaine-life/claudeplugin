@@ -2,8 +2,8 @@
 // ix's own port (kb outside-calls-ix-over-the-network, claude-acts-through-ix), so nothing Claude
 // does starts a process of ix.exe.
 //
-// Only a session ix starts is given it: whoever starts Claude writes the folder (claudeplugin_write)
-// and names it (--plugin-dir). It is never among the folders of CLAUDE_CODE_PLUGIN_DIRS, which every
+// Only a session ix starts is given it: whoever starts Claude writes the folder (claudeplugin_write),
+// names it (--plugin-dir) and gives Claude CLAUDEPLUGIN_SESSION. It is never among the folders of CLAUDE_CODE_PLUGIN_DIRS, which every
 // Claude session on the PC loads: ix's tools aren't wired into a session outside it (kb
 // should-ix-tool-guard-run-session-outside).
 //
@@ -16,6 +16,11 @@
 
 // ix's port on this PC's loopback, as the plugin's files spell it (anvil/roles' ROLES_HOUSE_PORT).
 #define CLAUDEPLUGIN_PORT 9422
+// The header each of the plugin's requests names its session by: the one its pane is marked with
+// (@claude-harness-session), which whoever starts Claude gives it in this variable. The session's id
+// in a hook's JSON isn't that: /clear moves Claude to another.
+#define CLAUDEPLUGIN_HEADER "X-Ix-Claude"
+#define CLAUDEPLUGIN_SESSION "CLAUDE_HARNESS_SESSION"
 
 // One file of the plugin, its path from the plugin's folder with '/' between names.
 struct claudeplugin_file {

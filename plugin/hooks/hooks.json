@@ -7,32 +7,48 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-harness/scratch",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           },
           {
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/prompt",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           },
           {
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/strip/prompt",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           },
           {
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/strip/note",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -46,8 +62,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/tool",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -59,8 +79,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/owner-guard/call",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -73,8 +97,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/working",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -88,8 +116,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/tool-failed",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -102,8 +134,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/notify",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -115,8 +151,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/waiting",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -129,8 +169,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-harness/scratch",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -143,8 +187,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-harness/scratch",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -157,16 +205,24 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/stop",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           },
           {
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/strip/note",
             "headers": {
-              "X-Ix": "1"
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
             },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ],
             "timeout": 30
           }
         ]
@@ -179,15 +235,23 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/end",
             "headers": {
-              "X-Ix": "1"
-            }
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
+            },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ]
           },
           {
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-harness/scratch-end",
             "headers": {
-              "X-Ix": "1"
-            }
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
+            },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ]
           }
         ]
       },
@@ -198,8 +262,12 @@
             "type": "http",
             "url": "http://127.0.0.1:9422/claude/hook/claude-pane/forget",
             "headers": {
-              "X-Ix": "1"
-            }
+              "X-Ix": "1",
+              "X-Ix-Claude": "$CLAUDE_HARNESS_SESSION"
+            },
+            "allowedEnvVars": [
+              "CLAUDE_HARNESS_SESSION"
+            ]
           }
         ]
       }

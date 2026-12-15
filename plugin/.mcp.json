@@ -4,7 +4,8 @@
       "type": "http",
       "url": "http://127.0.0.1:9422/claude/mcp/tuimail",
       "headers": {
-        "X-Ix": "1"
+        "X-Ix": "1",
+        "X-Ix-Claude": "${CLAUDE_HARNESS_SESSION}"
       },
       "timeout": 360000
     }

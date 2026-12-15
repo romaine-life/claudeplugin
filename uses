@@ -1,2 +1,4 @@
 # The world components claudeplugin uses (ORD-154): one <owner/repo> a line.
 ix/base
+# The plugin's folder written.
+ix/platform

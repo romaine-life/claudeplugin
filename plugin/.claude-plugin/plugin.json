@@ -1,0 +1,5 @@
+{
+  "name": "ix",
+  "description": "Claude Code inside ix: the world's hooks and tools, reached on ix's own port. ix gives it to each session it starts; no other session loads it.",
+  "version": "1.0.0"
+}

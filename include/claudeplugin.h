@@ -1,31 +1,49 @@
-// Which Claude Code plugins the window running a hook loaded.
+// The Claude Code plugin of a session ix runs: the world's hooks and MCP servers, each a request to
+// ix's own port (kb outside-calls-ix-over-the-network, claude-acts-through-ix), so nothing Claude
+// does starts a process of ix.exe.
 //
-// The home PCs load each app's plugin from its folder in CLAUDE_CODE_PLUGIN_DIRS
-// (C:\Program Files\at-home\claude-plugins\<app>), which Claude reads once at start and passes to
-// every hook it runs. While a hook moves from one app's plugin to another's (AHT-255: claude-pane
-// and strip from at-home-tools' plugin to their own), the old entry is given
-// --unless-plugin <new app>, so a window that loaded both runs the hook once, and a window that
-// loaded only the old plugin still runs it.
+// Only a session ix starts is given it: whoever starts Claude writes the folder (claudeplugin_write)
+// and names it (--plugin-dir). It is never among the folders of CLAUDE_CODE_PLUGIN_DIRS, which every
+// Claude session on the PC loads: ix's tools aren't wired into a session outside it (kb
+// should-ix-tool-guard-run-session-outside).
+//
+// Claude Code's SessionStart takes no HTTP hook, so the plugin has none: what a session needs as it
+// starts is its starter's, or is done at its first prompt.
 #ifndef CLAUDEPLUGIN_H
 #define CLAUDEPLUGIN_H
 
 #include "base.h"
 
-// The environment variable Claude Code reads its plugin folders from.
-#define CLAUDEPLUGIN_DIRS "CLAUDE_CODE_PLUGIN_DIRS"
+// ix's port on this PC's loopback, as the plugin's files spell it (anvil/roles' ROLES_HOUSE_PORT).
+#define CLAUDEPLUGIN_PORT 9422
 
-// The separator between folders in CLAUDEPLUGIN_DIRS: ';' on Windows, ':' elsewhere.
-#ifdef _WIN32
-#define CLAUDEPLUGIN_LIST_SEPARATOR ';'
-#else
-#define CLAUDEPLUGIN_LIST_SEPARATOR ':'
-#endif
+// One file of the plugin, its path from the plugin's folder with '/' between names.
+struct claudeplugin_file {
+    const char *path;
+    str bytes;
+};
+const struct claudeplugin_file *claudeplugin_files(size_t *count);
 
-// Whether dirs (a CLAUDE_CODE_PLUGIN_DIRS value, which the caller hands in: claudeplugin reads no
-// environment, kb c-world-strangers-enforced) names a plugin folder called name. A folder's
-// name is its last element under either separator, compared without regard to ASCII case, as
-// Windows names are; an empty name is never loaded. The list is split as a PATH-style list is:
-// on Windows a ';' inside double quotes doesn't split, and the quotes are dropped.
-bool claudeplugin_loaded(str dirs, str name);
+// Makes folder the plugin's, each file written only where its bytes differ. Safe beside another
+// session's start: a file is replaced whole.
+STATUS enum status claudeplugin_write(str folder, struct error *err);
+
+// ---- what the port answers for it
+
+enum : size_t { CLAUDEPLUGIN_WORDS = 2 };
+
+// A hook the plugin names: a POST of the event's JSON to path.
+struct claudeplugin_hook {
+    const char *path;                      // "/claude/hook/strip/note"
+    const char *app;                       // the world's app that answers it
+    const char *words[CLAUDEPLUGIN_WORDS]; // the app's words, the event's JSON its standard input
+    size_t word_count;
+    // The port answers 202 at once and the app runs after: Claude doesn't wait for it, as an HTTP
+    // hook can't be async, and a SessionEnd hook has 1.5 s.
+    bool answer_first;
+};
+const struct claudeplugin_hook *claudeplugin_hooks(size_t *count);
+// The hook at path, or nullptr: nothing else can be asked for by this route.
+const struct claudeplugin_hook *claudeplugin_hook_at(str path);
 
 #endif

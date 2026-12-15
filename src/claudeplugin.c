@@ -1,105 +1,87 @@
-// Which Claude Code plugins the window running a hook loaded (claudeplugin.h).
+// The plugin's files, built in from plugin/, and the hooks they name (claudeplugin.h).
 #include "claudeplugin.h"
 
-static bool is_space(char c) {
-    return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r';
+#include <platform/file.h>
+
+static const char plugin_json[] = {
+#embed "../plugin/.claude-plugin/plugin.json"
+};
+static const char hooks_json[] = {
+#embed "../plugin/hooks/hooks.json"
+};
+static const char mcp_json[] = {
+#embed "../plugin/.mcp.json"
+};
+
+static const struct claudeplugin_file files[] = {
+    {".claude-plugin/plugin.json", {plugin_json, sizeof plugin_json}},
+    {"hooks/hooks.json", {hooks_json, sizeof hooks_json}},
+    {".mcp.json", {mcp_json, sizeof mcp_json}},
+};
+
+const struct claudeplugin_file *claudeplugin_files(size_t *count) {
+    *count = sizeof files / sizeof files[0];
+    return files;
 }
 
-static bool is_separator(char c) { return c == '/' || c == '\\'; }
-
-static bool ascii_equal_fold(str a, str b) {
-    if (a.len != b.len) {
-        return false;
+STATUS enum status claudeplugin_write(str folder, struct error *err) {
+    struct buf path, have;
+    buf_init(&path, alloc_heap());
+    buf_init(&have, alloc_heap());
+    enum status st = status_ok;
+    for (size_t i = 0; st == status_ok && i < sizeof files / sizeof files[0]; i++) {
+        buf_clear(&path);
+        platform_path_join(&path, folder, str_from(files[i].path));
+        buf_clear(&have);
+        struct error ignored;
+        if (platform_file_read(buf_str(&path), &have, &ignored) == status_ok &&
+            str_eq(buf_str(&have), files[i].bytes)) {
+            continue;
+        }
+        st = platform_dir_create_all(platform_path_parent(buf_str(&path)), err);
+        if (st == status_ok) {
+            st = platform_file_replace(buf_str(&path), files[i].bytes, err);
+        }
     }
-    for (size_t i = 0; i < a.len; i++) {
-        char x = a.ptr[i], y = b.ptr[i];
-        if (x >= 'A' && x <= 'Z') {
-            x = (char)(x - 'A' + 'a');
-        }
-        if (y >= 'A' && y <= 'Z') {
-            y = (char)(y - 'A' + 'a');
-        }
-        if (x != y) {
-            return false;
-        }
-    }
-    return true;
+    buf_drop(&have);
+    buf_drop(&path);
+    return st;
 }
 
-// Whether one folder of the list, its quotes already dropped, is called name: trimmed of space,
-// then of trailing separators, and its last element under either separator compared.
-static bool folder_is(str dir, str name) {
-    size_t start = 0, end = dir.len;
-    while (start < end && is_space(dir.ptr[start])) {
-        start++;
-    }
-    while (end > start && is_space(dir.ptr[end - 1])) {
-        end--;
-    }
-    while (end > start && is_separator(dir.ptr[end - 1])) {
-        end--;
-    }
-    if (end == start) {
-        return false;
-    }
-    size_t last = end;
-    while (last > start && !is_separator(dir.ptr[last - 1])) {
-        last--;
-    }
-    return ascii_equal_fold(str_slice(dir, last, end - last), name);
+#define HOOK(a, at, first, ...)                                                                                \
+    {.path = "/claude/hook/" a "/" at,                                                                         \
+     .app = (a),                                                                                               \
+     .words = {__VA_ARGS__},                                                                                   \
+     .word_count = sizeof((const char *[]){__VA_ARGS__}) / sizeof(const char *),                               \
+     .answer_first = (first)}
+
+static const struct claudeplugin_hook hooks[] = {
+    HOOK("claude-harness", "scratch", false, "scratch-hook"),
+    HOOK("claude-harness", "scratch-end", true, "scratch-hook"),
+    HOOK("claude-pane", "prompt", false, "prompt"),
+    HOOK("claude-pane", "tool", false, "tool"),
+    HOOK("claude-pane", "working", false, "working"),
+    HOOK("claude-pane", "tool-failed", false, "tool-failed"),
+    HOOK("claude-pane", "notify", false, "notify"),
+    HOOK("claude-pane", "waiting", false, "waiting"),
+    HOOK("claude-pane", "stop", false, "stop"),
+    HOOK("claude-pane", "end", true, "end"),
+    HOOK("claude-pane", "forget", true, "forget"),
+    HOOK("strip", "prompt", false, "prompt"),
+    HOOK("strip", "note", true, "note"),
+    HOOK("owner-guard", "call", false, "claude-hook", "--record"),
+};
+
+const struct claudeplugin_hook *claudeplugin_hooks(size_t *count) {
+    *count = sizeof hooks / sizeof hooks[0];
+    return hooks;
 }
 
-// One entry of the list as it was written: on Windows its double quotes are dropped first;
-// elsewhere a quote is part of the name, as Go's filepath.SplitList has it.
-static bool entry_is(str entry, str name) {
-#ifndef _WIN32
-    return folder_is(entry, name);
-#else
-    if (str_find(entry, STR("\"")) == entry.len) {
-        return folder_is(entry, name);
-    }
-    struct buf unquoted;
-    buf_init(&unquoted, alloc_heap());
-    for (size_t i = 0; i < entry.len; i++) {
-        if (entry.ptr[i] != '"') {
-            buf_put_byte(&unquoted, entry.ptr[i]);
+const struct claudeplugin_hook *claudeplugin_hook_at(str path) {
+    for (size_t i = 0; i < sizeof hooks / sizeof hooks[0]; i++) {
+        if (str_eq(str_from(hooks[i].path), path)) {
+            return &hooks[i];
         }
     }
-    bool is = folder_is(buf_str(&unquoted), name);
-    buf_drop(&unquoted);
-    return is;
-#endif
-}
-
-bool claudeplugin_loaded(str dirs, str name) {
-    if (name.len == 0 || dirs.len == 0) {
-        return false;
-    }
-    size_t start = 0;
-#ifdef _WIN32
-    bool quoted = false;
-#endif
-    for (size_t i = 0; i <= dirs.len; i++) {
-        if (i < dirs.len) {
-            char c = dirs.ptr[i];
-#ifdef _WIN32
-            // A ';' inside double quotes doesn't split.
-            if (c == '"') {
-                quoted = !quoted;
-                continue;
-            }
-            if (quoted) {
-                continue;
-            }
-#endif
-            if (c != CLAUDEPLUGIN_LIST_SEPARATOR) {
-                continue;
-            }
-        }
-        if (entry_is(str_slice(dirs, start, i - start), name)) {
-            return true;
-        }
-        start = i + 1;
-    }
-    return false;
+    return nullptr;
 }

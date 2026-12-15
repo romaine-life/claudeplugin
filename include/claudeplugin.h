@@ -3,8 +3,8 @@
 // does starts a process of ix.exe.
 //
 // Only a session ix starts is given it: whoever starts Claude writes the folder (claudeplugin_write),
-// names it (--plugin-dir) and gives Claude CLAUDEPLUGIN_SESSION. It is never among the folders of CLAUDE_CODE_PLUGIN_DIRS, which every
-// Claude session on the PC loads: ix's tools aren't wired into a session outside it (kb
+// names it (--plugin-dir) and gives Claude CLAUDEPLUGIN_SESSION and a key of its own (CLAUDEPLUGIN_KEY). It
+// is never among the folders of CLAUDE_CODE_PLUGIN_DIRS, which every Claude session on the PC loads: ix's tools aren't wired into a session outside it (kb
 // should-ix-tool-guard-run-session-outside).
 //
 // Claude Code's SessionStart takes no HTTP hook, so the plugin has none: what a session needs as it
@@ -16,11 +16,26 @@
 
 // ix's port on this PC's loopback, as the plugin's files spell it (anvil/roles' ROLES_HOUSE_PORT).
 #define CLAUDEPLUGIN_PORT 9422
-// The header each of the plugin's requests names its session by: the one its pane is marked with
-// (@claude-harness-session), which whoever starts Claude gives it in this variable. The session's id
-// in a hook's JSON isn't that: /clear moves Claude to another.
-#define CLAUDEPLUGIN_HEADER "X-Ix-Claude"
+// The session the pane is marked with (@claude-harness-session), which whoever starts Claude gives it in
+// this variable. The session's id in a hook's JSON isn't that: /clear moves Claude to another.
 #define CLAUDEPLUGIN_SESSION "CLAUDE_HARNESS_SESSION"
+// The session's key, in this variable: each of the plugin's requests sends it as
+// `Authorization: Bearer <key>`, which is all that ix's port knows a caller by.
+#define CLAUDEPLUGIN_KEY "IX_CLAUDE_KEY"
+
+// ---- the keys
+
+// Makes a key for session, whose Claude is about to start: 64 hexadecimal digits from the OS's random
+// bytes, appended to key for that Claude's environment and kept nowhere else. ix has its hash alone,
+// in this process, until claudeplugin_key_end. Every call of these is safe from any thread.
+STATUS enum status claudeplugin_key_make(str session, struct buf *key, struct sha256_digest *hash, struct error *err);
+// A new build after a move: the key whose hash the build before kept is session's again, since its
+// Claude goes on with the environment it started with.
+void claudeplugin_key_take(str session, struct sha256_digest hash);
+// The session's Claude has ended, and its key with it.
+void claudeplugin_key_end(struct sha256_digest hash);
+// The session whose key an Authorization header carries, appended to session; false for any other.
+bool claudeplugin_key_session(str authorization, struct buf *session);
 
 // One file of the plugin, its path from the plugin's folder with '/' between names.
 struct claudeplugin_file {

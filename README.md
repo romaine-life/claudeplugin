@@ -9,11 +9,18 @@ owner-guard's, claude-harness's scratchpad) and tuimail's MCP server, each a req
 `claude-acts-through-ix`).
 
 **Only a session ix starts has it.** Whoever starts Claude writes the folder with
-`claudeplugin_write`, names it with `--plugin-dir`, and gives Claude `CLAUDE_HARNESS_SESSION`, the
-session its pane is marked with, as claude-harness does. Each request carries that in `X-Ix-Claude`,
-which is how ix knows the pane, after a `/clear` too. It is never put among
-the folders of `CLAUDE_CODE_PLUGIN_DIRS`, which every Claude session on the PC loads, Claude desktop's
-too: ix's tools aren't wired into a session outside it (kb `should-ix-tool-guard-run-session-outside`).
+`claudeplugin_write`, names it with `--plugin-dir`, and gives Claude two variables, as claude-harness does:
+- `IX_CLAUDE_KEY`, a key made for that session alone (`claudeplugin_key_make`). Each request sends it as
+  `Authorization: Bearer <key>`, and the port answers nothing without it (kb `ix-takes-no-anonymous-calls`).
+  ix keeps only its hash. The key ends with the session's Claude, and goes on through a move, as that
+  Claude does. Any program of Nelson's can read it from Claude's environment, so it allows only what
+  the plugin asks for, for that session.
+- `CLAUDE_HARNESS_SESSION`, the session its pane is marked with, which a command of Claude's finds its
+  window by.
+
+The plugin is never put among the folders of `CLAUDE_CODE_PLUGIN_DIRS`, which every Claude session on the PC
+loads, Claude desktop's too: ix's tools aren't wired into a session outside it (kb
+`should-ix-tool-guard-run-session-outside`).
 
 | Call | What it does |
 | --- | --- |
@@ -21,6 +28,8 @@ too: ix's tools aren't wired into a session outside it (kb `should-ix-tool-guard
 | `claudeplugin_files(size_t *count)` | The files, built in from `plugin/` |
 | `claudeplugin_hook_at(str path)` | Which app, with which words, answers a hook's path; `nullptr` for any other |
 | `claudeplugin_hooks(size_t *count)` | The whole table |
+| `claudeplugin_key_make`, `_take`, `_end` | A session's key made, known again after a move, and ended |
+| `claudeplugin_key_session(str authorization, struct buf *session)` | The session whose key a request carries |
 
 ## Hooks over HTTP
 
@@ -29,6 +38,9 @@ From [Claude Code's hooks reference](https://code.claude.com/docs/en/hooks):
 - An HTTP hook POSTs the event's JSON. A 2xx with an empty body is success, and a 2xx with a JSON
   object is read as a command hook's output. Any other answer, or none, is an error that stops
   nothing. So an app refuses a call in its JSON, never by an exit code.
+- A header's `$NAME` is filled from Claude's environment only when the hook's `allowedEnvVars` lists it.
+  [An MCP server's](https://code.claude.com/docs/en/mcp) is written `${NAME}` and needs no list. Claude Code
+  reads its own and the cloud providers' credential variables as empty there; `IX_CLAUDE_KEY` is none of them.
 - `SessionStart` and `Setup` take no HTTP hook. What a session needs at its start is its starter's, or
   is done at its first prompt: claude-pane's `prompt` names the pane's session, and claude-harness's
   scratchpad is told with it.
@@ -38,4 +50,4 @@ From [Claude Code's hooks reference](https://code.claude.com/docs/en/hooks):
 
 ## Testing
 
-Its test checks each URL in `plugin/hooks/hooks.json` against the table, both ways, and writes the folder.
+Its test checks each URL in `plugin/hooks/hooks.json` against the table, both ways, checks that each sends the key, writes the folder, and takes a key through its life.

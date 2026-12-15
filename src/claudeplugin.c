@@ -1,7 +1,10 @@
-// The plugin's files, built in from plugin/, and the hooks they name (claudeplugin.h).
+// The plugin's files, built in from plugin/, the hooks they name, and the sessions' keys
+// (claudeplugin.h).
 #include "claudeplugin.h"
 
+#include <platform/core.h>
 #include <platform/file.h>
+#include <platform/thread.h>
 
 static const char plugin_json[] = {
 #embed "../plugin/.claude-plugin/plugin.json"
@@ -84,4 +87,86 @@ const struct claudeplugin_hook *claudeplugin_hook_at(str path) {
         }
     }
     return nullptr;
+}
+
+// ---- the keys
+
+enum : size_t { KEY_BYTES = 32 };
+
+// A running session's key, by its hash: what comes is hashed and looked up, so a comparison's time says
+// nothing of the key.
+struct plugin_key {
+    struct plugin_key *next;
+    struct sha256_digest hash;
+    struct buf session;
+};
+
+static struct {
+    struct platform_mutex lock;
+    struct plugin_key *first;
+} keys = {.lock = PLATFORM_MUTEX_INIT};
+
+void claudeplugin_key_take(str session, struct sha256_digest hash) {
+    // The process's: the app that starts a session may end before it does.
+    struct plugin_key *k = ALLOC_ZEROED(alloc_process(), struct plugin_key, 1);
+    k->hash = hash;
+    buf_init(&k->session, alloc_process());
+    buf_put(&k->session, session);
+    platform_mutex_lock(&keys.lock);
+    k->next = keys.first;
+    keys.first = k;
+    platform_mutex_unlock(&keys.lock);
+}
+
+enum status claudeplugin_key_make(str session, struct buf *key, struct sha256_digest *hash, struct error *err) {
+    uint8_t bytes[KEY_BYTES];
+    if (platform_random(bytes, sizeof bytes, err) != status_ok) {
+        return status_failed;
+    }
+    size_t start = key->len;
+    for (size_t i = 0; i < sizeof bytes; i++) {
+        buf_format(key, "%02x", bytes[i]);
+    }
+    *hash = sha256_str(str_slice(buf_str(key), start, key->len - start));
+    claudeplugin_key_take(session, *hash);
+    return status_ok;
+}
+
+static bool same_hash(const struct sha256_digest *a, const struct sha256_digest *b) {
+    return str_eq((str){(const char *)a->bytes, sizeof a->bytes}, (str){(const char *)b->bytes, sizeof b->bytes});
+}
+
+void claudeplugin_key_end(struct sha256_digest hash) {
+    platform_mutex_lock(&keys.lock);
+    struct plugin_key **at = &keys.first;
+    while (*at != nullptr && !same_hash(&(*at)->hash, &hash)) {
+        at = &(*at)->next;
+    }
+    struct plugin_key *k = *at;
+    if (k != nullptr) {
+        *at = k->next;
+    }
+    platform_mutex_unlock(&keys.lock);
+    if (k != nullptr) {
+        buf_drop(&k->session);
+        ALLOC_DROP(alloc_process(), k, 1);
+    }
+}
+
+bool claudeplugin_key_session(str authorization, struct buf *session) {
+    str bearer = STR("Bearer ");
+    if (!str_starts_with(authorization, bearer)) {
+        return false;
+    }
+    struct sha256_digest hash = sha256_str(str_slice(authorization, bearer.len, authorization.len - bearer.len));
+    platform_mutex_lock(&keys.lock);
+    const struct plugin_key *k = keys.first;
+    while (k != nullptr && !same_hash(&k->hash, &hash)) {
+        k = k->next;
+    }
+    if (k != nullptr) {
+        buf_put(session, buf_str(&k->session));
+    }
+    platform_mutex_unlock(&keys.lock);
+    return k != nullptr;
 }

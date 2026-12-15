@@ -55,12 +55,13 @@ TEST(every_hook_is_one_the_port_answers) {
     for (size_t i = 0; i < count; i++) {
         EXPECT(named[i]);
     }
-    // Each hook is one HTTP request with the header the port asks for, and nothing else.
+    // Each hook is one HTTP request with the key the port asks for, and nothing else.
     CHECK(urls > 0);
     CHECK_EQ(count_of(hooks, STR("\"type\": ")), urls);
     CHECK_EQ(count_of(hooks, STR("\"type\": \"http\"")), urls);
-    CHECK_EQ(count_of(hooks, STR("\"X-Ix\": ")), urls);
-    CHECK_EQ(count_of(hooks, STR("\"" CLAUDEPLUGIN_HEADER "\": \"$" CLAUDEPLUGIN_SESSION "\"")), urls);
+    CHECK_EQ(count_of(hooks, STR("\"Authorization\": \"Bearer $" CLAUDEPLUGIN_KEY "\"")), urls);
+    // Claude Code leaves a variable out of a header unless the hook lists it.
+    CHECK_EQ(count_of(hooks, STR("\"" CLAUDEPLUGIN_KEY "\"")), urls);
     CHECK_EQ(count_of(hooks, STR("\"command\"")), (size_t)0);
     // Claude Code runs no HTTP hook on these two.
     CHECK_EQ(count_of(hooks, STR("\"SessionStart\"")), (size_t)0);
@@ -74,7 +75,7 @@ TEST(the_mcp_servers_are_the_ports) {
     char base[64];
     snprintf(base, sizeof base, "\"url\": \"http://127.0.0.1:%d/claude/mcp/", CLAUDEPLUGIN_PORT);
     CHECK_EQ(count_of(mcp, str_from(base)), (size_t)1);
-    CHECK_EQ(count_of(mcp, STR("\"" CLAUDEPLUGIN_HEADER "\": \"${" CLAUDEPLUGIN_SESSION "}\"")), (size_t)1);
+    CHECK_EQ(count_of(mcp, STR("\"Authorization\": \"Bearer ${" CLAUDEPLUGIN_KEY "}\"")), (size_t)1);
     CHECK_EQ(count_of(mcp, STR("\"command\"")), (size_t)0);
 }
 
@@ -105,4 +106,58 @@ TEST(the_folder_is_written_and_put_right) {
     buf_drop(&have);
     buf_drop(&path);
     buf_drop(&folder);
+}
+
+// The session whose key header carries; "" for none.
+static void session_of(const char *header, str key, struct buf *out) {
+    struct buf text;
+    buf_init(&text, alloc_heap());
+    buf_format(&text, "%s%.*s", header, (int)key.len, key.ptr);
+    buf_clear(out);
+    EXPECT_EQ(claudeplugin_key_session(buf_str(&text), out), out->len > 0);
+    buf_drop(&text);
+}
+
+TEST(a_key_is_its_sessions_until_that_session_ends) {
+    struct buf one, two, said;
+    buf_init(&one, alloc_heap());
+    buf_init(&two, alloc_heap());
+    buf_init(&said, alloc_heap());
+    struct sha256_digest one_hash, two_hash;
+    struct error err;
+    CHECK(claudeplugin_key_make(STR("s-1"), &one, &one_hash, &err) == status_ok);
+    CHECK(claudeplugin_key_make(STR("s-2"), &two, &two_hash, &err) == status_ok);
+    EXPECT_EQ(one.len, (size_t)64);
+    EXPECT(!str_eq(buf_str(&one), buf_str(&two)));
+    session_of("Bearer ", buf_str(&one), &said);
+    EXPECT_STR_EQ(buf_str(&said), STR("s-1"));
+    session_of("Bearer ", buf_str(&two), &said);
+    EXPECT_STR_EQ(buf_str(&said), STR("s-2"));
+    // No key, a part of one, one under another scheme, the variable's own name, and the hash, which is no key.
+    session_of("", buf_str(&one), &said);
+    EXPECT_EQ(said.len, (size_t)0);
+    session_of("Bearer ", str_slice(buf_str(&one), 0, 63), &said);
+    EXPECT_EQ(said.len, (size_t)0);
+    session_of("Basic ", buf_str(&one), &said);
+    EXPECT_EQ(said.len, (size_t)0);
+    session_of("Bearer ", STR("${" CLAUDEPLUGIN_KEY "}"), &said);
+    EXPECT_EQ(said.len, (size_t)0);
+    str hex = sha256_digest_hex(alloc_heap(), one_hash);
+    session_of("Bearer ", hex, &said);
+    EXPECT_EQ(said.len, (size_t)0);
+    ALLOC_DROP(alloc_heap(), (char *)hex.ptr, hex.len);
+    // Ended, it is nobody's; a new build that takes its hash knows it again.
+    claudeplugin_key_end(one_hash);
+    session_of("Bearer ", buf_str(&one), &said);
+    EXPECT_EQ(said.len, (size_t)0);
+    session_of("Bearer ", buf_str(&two), &said);
+    EXPECT_STR_EQ(buf_str(&said), STR("s-2"));
+    claudeplugin_key_take(STR("s-1"), one_hash);
+    session_of("Bearer ", buf_str(&one), &said);
+    EXPECT_STR_EQ(buf_str(&said), STR("s-1"));
+    claudeplugin_key_end(one_hash);
+    claudeplugin_key_end(two_hash);
+    buf_drop(&said);
+    buf_drop(&two);
+    buf_drop(&one);
 }

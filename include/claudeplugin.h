@@ -50,6 +50,9 @@ const struct claudeplugin_file *claudeplugin_files(size_t *count);
 // sessions never reach the PC's own ix. Before any claudeplugin_write.
 void claudeplugin_set_port(uint16_t port);
 
+// An MCP config, as JSON, that names one server of ix's port and no other: for a Claude started without the plugin.
+void claudeplugin_server(str name, str path, struct buf *out);
+
 // Makes folder the plugin's, each file written only where its bytes differ. Safe beside another
 // session's start: a file is replaced whole.
 STATUS enum status claudeplugin_write(str folder, struct error *err);

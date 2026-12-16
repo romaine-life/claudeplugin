@@ -35,6 +35,14 @@ void claudeplugin_set_port(uint16_t port) {
     other_port = port;
 }
 
+void claudeplugin_server(str name, str path, struct buf *out) {
+    // As plugin/.mcp.json has it; the key is the environment's, which Claude Code puts in.
+    buf_format(out,
+               "{\"mcpServers\":{\"%.*s\":{\"type\":\"http\",\"url\":\"http://127.0.0.1:%d%.*s\",\"headers\":{"
+               "\"Authorization\":\"Bearer ${" CLAUDEPLUGIN_KEY "}\"},\"timeout\":660000,\"alwaysLoad\":true}}}",
+               (int)name.len, name.ptr, other_port != 0 ? other_port : CLAUDEPLUGIN_PORT, (int)path.len, path.ptr);
+}
+
 // bytes with the port the sessions are to call.
 static void with_port(str bytes, struct buf *out) {
     char named[32];

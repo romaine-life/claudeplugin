@@ -6,6 +6,8 @@
 #include <platform/file.h>
 #include <platform/thread.h>
 
+#include <stdio.h>
+
 static const char plugin_json[] = {
 #embed "../plugin/.claude-plugin/plugin.json"
 };
@@ -27,8 +29,32 @@ const struct claudeplugin_file *claudeplugin_files(size_t *count) {
     return files;
 }
 
+static uint16_t other_port; // 0: the one the files name
+
+void claudeplugin_set_port(uint16_t port) {
+    other_port = port;
+}
+
+// bytes with the port the sessions are to call.
+static void with_port(str bytes, struct buf *out) {
+    char named[32];
+    char used[32];
+    (void)snprintf(named, sizeof named, "//127.0.0.1:%d/", CLAUDEPLUGIN_PORT);
+    (void)snprintf(used, sizeof used, "//127.0.0.1:%d/", other_port != 0 ? other_port : CLAUDEPLUGIN_PORT);
+    for (str rest = bytes; rest.len > 0;) {
+        size_t at = str_find(rest, str_from(named));
+        buf_put(out, str_slice(rest, 0, at));
+        if (at < rest.len) {
+            buf_put(out, str_from(used));
+            at += str_from(named).len;
+        }
+        rest = str_slice(rest, at, rest.len);
+    }
+}
+
 STATUS enum status claudeplugin_write(str folder, struct error *err) {
-    struct buf path, have;
+    struct buf path, have, bytes;
+    buf_init(&bytes, alloc_heap());
     buf_init(&path, alloc_heap());
     buf_init(&have, alloc_heap());
     enum status st = status_ok;
@@ -36,16 +62,19 @@ STATUS enum status claudeplugin_write(str folder, struct error *err) {
         buf_clear(&path);
         platform_path_join(&path, folder, str_from(files[i].path));
         buf_clear(&have);
+        buf_clear(&bytes);
+        with_port(files[i].bytes, &bytes);
         struct error ignored;
         if (platform_file_read(buf_str(&path), &have, &ignored) == status_ok &&
-            str_eq(buf_str(&have), files[i].bytes)) {
+            str_eq(buf_str(&have), buf_str(&bytes))) {
             continue;
         }
         st = platform_dir_create_all(platform_path_parent(buf_str(&path)), err);
         if (st == status_ok) {
-            st = platform_file_replace(buf_str(&path), files[i].bytes, err);
+            st = platform_file_replace(buf_str(&path), buf_str(&bytes), err);
         }
     }
+    buf_drop(&bytes);
     buf_drop(&have);
     buf_drop(&path);
     return st;
@@ -158,7 +187,11 @@ bool claudeplugin_key_session(str authorization, struct buf *session) {
     if (!str_starts_with(authorization, bearer)) {
         return false;
     }
-    struct sha256_digest hash = sha256_str(str_slice(authorization, bearer.len, authorization.len - bearer.len));
+    return claudeplugin_key_running(sha256_str(str_slice(authorization, bearer.len, authorization.len - bearer.len)),
+                                    session);
+}
+
+bool claudeplugin_key_running(struct sha256_digest hash, struct buf *session) {
     platform_mutex_lock(&keys.lock);
     const struct plugin_key *k = keys.first;
     while (k != nullptr && !same_hash(&k->hash, &hash)) {

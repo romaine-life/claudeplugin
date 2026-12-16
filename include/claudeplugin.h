@@ -36,6 +36,8 @@ void claudeplugin_key_take(str session, struct sha256_digest hash);
 void claudeplugin_key_end(struct sha256_digest hash);
 // The session whose key an Authorization header carries, appended to session; false for any other.
 bool claudeplugin_key_session(str authorization, struct buf *session);
+// The same for a key's hash, which is all that ix has of it.
+bool claudeplugin_key_running(struct sha256_digest hash, struct buf *session);
 
 // One file of the plugin, its path from the plugin's folder with '/' between names.
 struct claudeplugin_file {
@@ -43,6 +45,10 @@ struct claudeplugin_file {
     str bytes;
 };
 const struct claudeplugin_file *claudeplugin_files(size_t *count);
+
+// The port a test world's ix answers on in place of CLAUDEPLUGIN_PORT (anvil/roles' roles/world.h), so that its
+// sessions never reach the PC's own ix. Before any claudeplugin_write.
+void claudeplugin_set_port(uint16_t port);
 
 // Makes folder the plugin's, each file written only where its bytes differ. Safe beside another
 // session's start: a file is replaced whole.

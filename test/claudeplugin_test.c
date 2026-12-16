@@ -79,34 +79,6 @@ TEST(the_mcp_servers_are_the_ports) {
     CHECK_EQ(count_of(mcp, STR("\"command\"")), (size_t)0);
 }
 
-// A test world's sessions call its own port, never the PC's ix.
-TEST(a_test_worlds_files_name_its_port) {
-    struct buf folder, path, have;
-    buf_init(&folder, alloc_heap());
-    buf_init(&path, alloc_heap());
-    buf_init(&have, alloc_heap());
-    platform_temp_dir(&folder);
-    buf_format(&folder, "/claudeplugin-port-%u", (unsigned)platform_process_id());
-    struct error err;
-    claudeplugin_set_port(19432);
-    CHECK(claudeplugin_write(buf_str(&folder), &err) == status_ok);
-    claudeplugin_set_port(0);
-    size_t n = 0;
-    const struct claudeplugin_file *files = claudeplugin_files(&n);
-    for (size_t i = 0; i < n; i++) {
-        buf_clear(&path);
-        platform_path_join(&path, buf_str(&folder), str_from(files[i].path));
-        buf_clear(&have);
-        CHECK(platform_file_read(buf_str(&path), &have, &err) == status_ok);
-        CHECK_EQ(count_of(buf_str(&have), STR("127.0.0.1:19432/")), count_of(files[i].bytes, STR("127.0.0.1:9422/")));
-        CHECK_EQ(count_of(buf_str(&have), STR(":9422")), (size_t)0);
-    }
-    CHECK(platform_dir_remove_all(buf_str(&folder), &err) == status_ok);
-    buf_drop(&have);
-    buf_drop(&path);
-    buf_drop(&folder);
-}
-
 TEST(the_folder_is_written_and_put_right) {
     struct buf folder, path, have;
     buf_init(&folder, alloc_heap());

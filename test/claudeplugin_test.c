@@ -74,8 +74,8 @@ TEST(the_mcp_servers_are_the_ports) {
     str mcp = file_named(".mcp.json");
     char base[64];
     snprintf(base, sizeof base, "\"url\": \"http://127.0.0.1:%d/claude/mcp/", CLAUDEPLUGIN_PORT);
-    CHECK_EQ(count_of(mcp, str_from(base)), (size_t)1);
-    CHECK_EQ(count_of(mcp, STR("\"Authorization\": \"Bearer ${" CLAUDEPLUGIN_KEY "}\"")), (size_t)1);
+    CHECK_EQ(count_of(mcp, str_from(base)), (size_t)2);
+    CHECK_EQ(count_of(mcp, STR("\"Authorization\": \"Bearer ${" CLAUDEPLUGIN_KEY "}\"")), (size_t)2);
     CHECK_EQ(count_of(mcp, STR("\"command\"")), (size_t)0);
 }
 

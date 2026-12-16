@@ -1,5 +1,14 @@
 {
   "mcpServers": {
+    "ix": {
+      "type": "http",
+      "url": "http://127.0.0.1:9422/claude/mcp/ix",
+      "headers": {
+        "Authorization": "Bearer ${IX_CLAUDE_KEY}"
+      },
+      "timeout": 660000,
+      "alwaysLoad": true
+    },
     "tuimail": {
       "type": "http",
       "url": "http://127.0.0.1:9422/claude/mcp/tuimail",

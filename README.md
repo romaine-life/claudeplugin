@@ -4,7 +4,7 @@
 > and what ix needs decides a change here.
 
 The Claude Code plugin of a session ix runs: the world's hooks (claude-pane's, strip's,
-owner-guard's, claude-harness's scratchpad) and tuimail's MCP server, each a request to ix's own port,
+owner-guard's, claude-harness's scratchpad) and the MCP servers (ix's own tools, ix/claude-tools, and tuimail's), each a request to ix's own port,
 `127.0.0.1:9422`. Nothing in it starts a process of `ix.exe` (kb `outside-calls-ix-over-the-network`,
 `claude-acts-through-ix`).
 

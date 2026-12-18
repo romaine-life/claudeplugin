@@ -14,7 +14,7 @@
 
 #include "base.h"
 
-// ix's port on this PC's loopback, as the plugin's files spell it (anvil/roles' ROLES_HOUSE_PORT).
+// ix's port on this PC's loopback, as the plugin's files spell it (ix/roles' ROLES_HOUSE_PORT).
 #define CLAUDEPLUGIN_PORT 9422
 // The session the pane is marked with (@claude-harness-session), which whoever starts Claude gives it in
 // this variable. The session's id in a hook's JSON isn't that: /clear moves Claude to another.
@@ -46,7 +46,7 @@ struct claudeplugin_file {
 };
 const struct claudeplugin_file *claudeplugin_files(size_t *count);
 
-// The port a test world's ix answers on in place of CLAUDEPLUGIN_PORT (anvil/roles' roles/world.h), so that its
+// The port a test world's ix answers on in place of CLAUDEPLUGIN_PORT (ix/roles' roles/world.h), so that its
 // sessions never reach the PC's own ix. Before any claudeplugin_write.
 void claudeplugin_set_port(uint16_t port);
 

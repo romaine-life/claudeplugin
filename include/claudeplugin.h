@@ -1,6 +1,6 @@
-// The Claude Code plugin of a session ix runs: the world's hooks and MCP servers, each a request to
-// ix's own port (kb outside-calls-ix-over-the-network, claude-acts-through-ix), so nothing Claude
-// does starts a process of ix.exe.
+// The Claude Code plugin of a session ix runs: the world's hooks and MCP servers, each a request that comes back to
+// ix over the session's own stream from the Claude service (ix/claude-call; kb outside-calls-ix-over-the-network,
+// claude-acts-through-ix), so nothing Claude does starts a process of ix.exe.
 //
 // Only a session ix starts is given it: whoever starts Claude writes the folder (claudeplugin_write),
 // names it (--plugin-dir) and gives Claude CLAUDEPLUGIN_SESSION and a key of its own (CLAUDEPLUGIN_KEY). It
@@ -14,13 +14,14 @@
 
 #include "base.h"
 
-// ix's port on this PC's loopback, as the plugin's files spell it (ix/roles' ROLES_HOUSE_PORT).
-#define CLAUDEPLUGIN_PORT 9422
+// The address the plugin's files and claudeplugin_server spell each request's URL with: a stand-in that ix/claude-call
+// writes as the session's relay as it sends them (any "127.0.0.1:<port>"). Nothing listens there: ix has no port.
+#define CLAUDEPLUGIN_STAND_IN "127.0.0.1:9422"
 // The session the pane is marked with (@claude-harness-session), which whoever starts Claude gives it in
 // this variable. The session's id in a hook's JSON isn't that: /clear moves Claude to another.
 #define CLAUDEPLUGIN_SESSION "CLAUDE_HARNESS_SESSION"
 // The session's key, in this variable: each of the plugin's requests sends it as
-// `Authorization: Bearer <key>`, which is all that ix's port knows a caller by.
+// `Authorization: Bearer <key>`, which is all that ix knows a caller by.
 #define CLAUDEPLUGIN_KEY "IX_CLAUDE_KEY"
 
 // ---- the keys
@@ -46,18 +47,15 @@ struct claudeplugin_file {
 };
 const struct claudeplugin_file *claudeplugin_files(size_t *count);
 
-// The port a test world's ix answers on in place of CLAUDEPLUGIN_PORT (ix/roles' roles/world.h), so that its
-// sessions never reach the PC's own ix. Before any claudeplugin_write.
-void claudeplugin_set_port(uint16_t port);
-
-// An MCP config, as JSON, that names one server of ix's port and no other: for a Claude started without the plugin.
+// An MCP config, as JSON, that names one server of ix's (at CLAUDEPLUGIN_STAND_IN) and no other: for a Claude started
+// without the plugin.
 void claudeplugin_server(str name, str path, struct buf *out);
 
 // Makes folder the plugin's, each file written only where its bytes differ. Safe beside another
 // session's start: a file is replaced whole.
 STATUS enum status claudeplugin_write(str folder, struct error *err);
 
-// ---- what the port answers for it
+// ---- what ix answers for it (ix/roles' routes)
 
 enum : size_t { CLAUDEPLUGIN_WORDS = 2 };
 

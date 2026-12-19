@@ -4,20 +4,19 @@
 > and what ix needs decides a change here.
 
 The Claude Code plugin of a session ix runs: the world's hooks (claude-pane's, strip's,
-owner-guard's, claude-harness's scratchpad) and the MCP servers (ix's own tools, ix/claude-tools, and tuimail's), each a request to ix's own port,
-`127.0.0.1:9422`. Nothing in it starts a process of `ix.exe` (kb `outside-calls-ix-over-the-network`,
-`claude-acts-through-ix`).
+owner-guard's, claude-harness's scratchpad) and the MCP servers (ix's own tools, ix/claude-tools, and tuimail's). Nothing
+in it starts a process of `ix.exe` (kb `outside-calls-ix-over-the-network`, `claude-acts-through-ix`).
 
 **Over the Claude service.** A session ix runs is a process of the Claude service on the cluster (ix/claude-call; kb
-`claude-service-honored-guest`). claude-call sends the plugin's files in its START with `127.0.0.1:9422` written
-`{relay}`, the session's relay in the pod, so each request comes back over the session's own stream and is answered
-by ix/roles' handlers of the port called directly, the key checked as here. The files themselves still spell ix's
-port, which claude-call writes as the relay as it sends them.
+`claude-service-honored-guest`). Each request comes back over the session's own stream and is answered by ix/roles'
+routes called directly, the key checked as here. ix has no port: the files spell each URL with a stand-in,
+`CLAUDEPLUGIN_STAND_IN` (`127.0.0.1:9422`, where nothing listens), which claude-call writes as `{relay}`, the session's
+relay in the pod, as it sends them in its START. `claudeplugin_server` spells an MCP config the same way.
 
 **Only a session ix starts has it.** Whoever starts Claude writes the folder with
 `claudeplugin_write`, names it with `--plugin-dir`, and gives Claude two variables, as claude-harness does:
 - `IX_CLAUDE_KEY`, a key made for that session alone (`claudeplugin_key_make`). Each request sends it as
-  `Authorization: Bearer <key>`, and the port answers nothing without it (kb `ix-takes-no-anonymous-calls`).
+  `Authorization: Bearer <key>`, and ix answers nothing without it (kb `ix-takes-no-anonymous-calls`).
   ix keeps only its hash. The key ends with the session's Claude. On the Claude service it is START's own field, which
   the service gives that Claude alone (and checks at its relay); a move resumes the session with a new key, as that
   Claude is a new one. Any program that can read Claude's environment can read it, so it allows only what
@@ -51,7 +50,7 @@ From [Claude Code's hooks reference](https://code.claude.com/docs/en/hooks):
 - `SessionStart` and `Setup` take no HTTP hook. What a session needs at its start is its starter's, or
   is done at its first prompt: claude-pane's `prompt` names the pane's session, and claude-harness's
   scratchpad is told with it.
-- An HTTP hook can't be `async`. The table's `answer_first` is ix's side of that: the port answers,
+- An HTTP hook can't be `async`. The table's `answer_first` is ix's side of that: ix answers,
   then the app runs.
 - A `SessionEnd` hook has 1.5 s, and a plugin's own `timeout` doesn't raise it, so those answer first.
 

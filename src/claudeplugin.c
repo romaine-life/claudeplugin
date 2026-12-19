@@ -29,35 +29,12 @@ const struct claudeplugin_file *claudeplugin_files(size_t *count) {
     return files;
 }
 
-static uint16_t other_port; // 0: the one the files name
-
-void claudeplugin_set_port(uint16_t port) {
-    other_port = port;
-}
-
 void claudeplugin_server(str name, str path, struct buf *out) {
     // As plugin/.mcp.json has it; the key is the environment's, which Claude Code puts in.
     buf_format(out,
-               "{\"mcpServers\":{\"%.*s\":{\"type\":\"http\",\"url\":\"http://127.0.0.1:%d%.*s\",\"headers\":{"
+               "{\"mcpServers\":{\"%.*s\":{\"type\":\"http\",\"url\":\"http://" CLAUDEPLUGIN_STAND_IN "%.*s\",\"headers\":{"
                "\"Authorization\":\"Bearer ${" CLAUDEPLUGIN_KEY "}\"},\"timeout\":660000,\"alwaysLoad\":true}}}",
-               (int)name.len, name.ptr, other_port != 0 ? other_port : CLAUDEPLUGIN_PORT, (int)path.len, path.ptr);
-}
-
-// bytes with the port the sessions are to call.
-static void with_port(str bytes, struct buf *out) {
-    char named[32];
-    char used[32];
-    (void)snprintf(named, sizeof named, "//127.0.0.1:%d/", CLAUDEPLUGIN_PORT);
-    (void)snprintf(used, sizeof used, "//127.0.0.1:%d/", other_port != 0 ? other_port : CLAUDEPLUGIN_PORT);
-    for (str rest = bytes; rest.len > 0;) {
-        size_t at = str_find(rest, str_from(named));
-        buf_put(out, str_slice(rest, 0, at));
-        if (at < rest.len) {
-            buf_put(out, str_from(used));
-            at += str_from(named).len;
-        }
-        rest = str_slice(rest, at, rest.len);
-    }
+               (int)name.len, name.ptr, (int)path.len, path.ptr);
 }
 
 STATUS enum status claudeplugin_write(str folder, struct error *err) {
@@ -71,7 +48,7 @@ STATUS enum status claudeplugin_write(str folder, struct error *err) {
         platform_path_join(&path, folder, str_from(files[i].path));
         buf_clear(&have);
         buf_clear(&bytes);
-        with_port(files[i].bytes, &bytes);
+        buf_put(&bytes, files[i].bytes);
         struct error ignored;
         if (platform_file_read(buf_str(&path), &have, &ignored) == status_ok &&
             str_eq(buf_str(&have), buf_str(&bytes))) {

@@ -27,9 +27,7 @@ static size_t count_of(str text, str part) {
 }
 
 TEST(every_hook_is_one_the_port_answers) {
-    char base[64];
-    snprintf(base, sizeof base, "\"url\": \"http://127.0.0.1:%d", CLAUDEPLUGIN_PORT);
-    str start = str_from(base);
+    str start = STR("\"url\": \"http://" CLAUDEPLUGIN_STAND_IN);
     str hooks = file_named("hooks/hooks.json");
     size_t urls = 0, count = 0;
     const struct claudeplugin_hook *table = claudeplugin_hooks(&count);
@@ -72,9 +70,7 @@ TEST(every_hook_is_one_the_port_answers) {
 
 TEST(the_mcp_servers_are_the_ports) {
     str mcp = file_named(".mcp.json");
-    char base[64];
-    snprintf(base, sizeof base, "\"url\": \"http://127.0.0.1:%d/claude/mcp/", CLAUDEPLUGIN_PORT);
-    CHECK_EQ(count_of(mcp, str_from(base)), (size_t)2);
+    CHECK_EQ(count_of(mcp, STR("\"url\": \"http://" CLAUDEPLUGIN_STAND_IN "/claude/mcp/")), (size_t)2);
     CHECK_EQ(count_of(mcp, STR("\"Authorization\": \"Bearer ${" CLAUDEPLUGIN_KEY "}\"")), (size_t)2);
     CHECK_EQ(count_of(mcp, STR("\"command\"")), (size_t)0);
 }

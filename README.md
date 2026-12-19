@@ -8,12 +8,19 @@ owner-guard's, claude-harness's scratchpad) and the MCP servers (ix's own tools,
 `127.0.0.1:9422`. Nothing in it starts a process of `ix.exe` (kb `outside-calls-ix-over-the-network`,
 `claude-acts-through-ix`).
 
+**Over the Claude service.** A session ix runs is a process of the Claude service on the cluster (ix/claude-call; kb
+`claude-service-honored-guest`). claude-call sends the plugin's files in its START with `127.0.0.1:9422` written
+`{relay}`, the session's relay in the pod, so each request comes back over the session's own stream and is answered
+by ix/roles' handlers of the port called directly, the key checked as here. The files themselves still spell ix's
+port, which claude-call writes as the relay as it sends them.
+
 **Only a session ix starts has it.** Whoever starts Claude writes the folder with
 `claudeplugin_write`, names it with `--plugin-dir`, and gives Claude two variables, as claude-harness does:
 - `IX_CLAUDE_KEY`, a key made for that session alone (`claudeplugin_key_make`). Each request sends it as
   `Authorization: Bearer <key>`, and the port answers nothing without it (kb `ix-takes-no-anonymous-calls`).
-  ix keeps only its hash. The key ends with the session's Claude, and goes on through a move, as that
-  Claude does. Any program of Nelson's can read it from Claude's environment, so it allows only what
+  ix keeps only its hash. The key ends with the session's Claude. On the Claude service it is START's own field, which
+  the service gives that Claude alone (and checks at its relay); a move resumes the session with a new key, as that
+  Claude is a new one. Any program that can read Claude's environment can read it, so it allows only what
   the plugin asks for, for that session.
 - `CLAUDE_HARNESS_SESSION`, the session its pane is marked with, which a command of Claude's finds its
   window by.

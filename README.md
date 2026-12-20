@@ -32,7 +32,7 @@ loads, Claude desktop's too: ix's tools aren't wired into a session outside it (
 | --- | --- |
 | `claudeplugin_write(str folder, struct error *err)` | Makes `folder` the plugin's, writing only what differs |
 | `claudeplugin_files(size_t *count)` | The files, built in from `plugin/` |
-| `claudeplugin_hook_at(str path)` | Which app, with which words, answers a hook's path; `nullptr` for any other |
+| `claudeplugin_hook_at(str path)` | The hook at a path, which ix/roles answers by a call; `nullptr` for any other |
 | `claudeplugin_hooks(size_t *count)` | The whole table |
 | `claudeplugin_key_make`, `_take`, `_end` | A session's key made, known again after a move, and ended |
 | `claudeplugin_key_session(str authorization, struct buf *session)` | The session whose key a request carries |
@@ -51,7 +51,7 @@ From [Claude Code's hooks reference](https://code.claude.com/docs/en/hooks):
   is done at its first prompt: claude-pane's `prompt` names the pane's session, and claude-harness's
   scratchpad is told with it.
 - An HTTP hook can't be `async`. The table's `answer_first` is ix's side of that: ix answers,
-  then the app runs.
+  then the part's call is made.
 - A `SessionEnd` hook has 1.5 s, and a plugin's own `timeout` doesn't raise it, so those answer first.
 
 ## Testing

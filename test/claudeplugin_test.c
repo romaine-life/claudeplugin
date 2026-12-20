@@ -41,8 +41,6 @@ TEST(every_hook_is_one_the_port_answers) {
         str path = str_slice(rest, 0, str_find(rest, STR("\"")));
         const struct claudeplugin_hook *h = claudeplugin_hook_at(path);
         CHECK(h != nullptr);
-        CHECK(h->word_count >= 1 && h->word_count <= CLAUDEPLUGIN_WORDS);
-        CHECK(str_find(path, str_from(h->app)) < path.len);
         for (size_t k = 0; k < count; k++) {
             if (&table[k] == h) {
                 named[k] = true;

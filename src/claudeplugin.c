@@ -65,28 +65,23 @@ STATUS enum status claudeplugin_write(str folder, struct error *err) {
     return st;
 }
 
-#define HOOK(a, at, first, ...)                                                                                \
-    {.path = "/claude/hook/" a "/" at,                                                                         \
-     .app = (a),                                                                                               \
-     .words = {__VA_ARGS__},                                                                                   \
-     .word_count = sizeof((const char *[]){__VA_ARGS__}) / sizeof(const char *),                               \
-     .answer_first = (first)}
+#define HOOK(part, at, first) {.path = "/claude/hook/" part "/" at, .answer_first = (first)}
 
 static const struct claudeplugin_hook hooks[] = {
-    HOOK("claude-harness", "scratch", false, "scratch-hook"),
-    HOOK("claude-harness", "scratch-end", true, "scratch-hook"),
-    HOOK("claude-pane", "prompt", false, "prompt"),
-    HOOK("claude-pane", "tool", false, "tool"),
-    HOOK("claude-pane", "working", false, "working"),
-    HOOK("claude-pane", "tool-failed", false, "tool-failed"),
-    HOOK("claude-pane", "notify", false, "notify"),
-    HOOK("claude-pane", "waiting", false, "waiting"),
-    HOOK("claude-pane", "stop", false, "stop"),
-    HOOK("claude-pane", "end", true, "end"),
-    HOOK("claude-pane", "forget", true, "forget"),
-    HOOK("strip", "prompt", false, "prompt"),
-    HOOK("strip", "note", true, "note"),
-    HOOK("owner-guard", "call", false, "claude-hook", "--record"),
+    HOOK("claude-harness", "scratch", false),
+    HOOK("claude-harness", "scratch-end", true),
+    HOOK("claude-pane", "prompt", false),
+    HOOK("claude-pane", "tool", false),
+    HOOK("claude-pane", "working", false),
+    HOOK("claude-pane", "tool-failed", false),
+    HOOK("claude-pane", "notify", false),
+    HOOK("claude-pane", "waiting", false),
+    HOOK("claude-pane", "stop", false),
+    HOOK("claude-pane", "end", true),
+    HOOK("claude-pane", "forget", true),
+    HOOK("strip", "prompt", false),
+    HOOK("strip", "note", true),
+    HOOK("owner-guard", "call", false),
 };
 
 const struct claudeplugin_hook *claudeplugin_hooks(size_t *count) {

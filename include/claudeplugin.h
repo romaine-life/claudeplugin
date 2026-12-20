@@ -57,15 +57,10 @@ STATUS enum status claudeplugin_write(str folder, struct error *err);
 
 // ---- what ix answers for it (ix/roles' routes)
 
-enum : size_t { CLAUDEPLUGIN_WORDS = 2 };
-
-// A hook the plugin names: a POST of the event's JSON to path.
+// A hook the plugin names: a POST of the event's JSON to path, which ix/roles answers by a call of the part's own.
 struct claudeplugin_hook {
-    const char *path;                      // "/claude/hook/strip/note"
-    const char *app;                       // the world's app that answers it
-    const char *words[CLAUDEPLUGIN_WORDS]; // the app's words, the event's JSON its standard input
-    size_t word_count;
-    // The port answers 202 at once and the app runs after: Claude doesn't wait for it, as an HTTP
+    const char *path; // "/claude/hook/strip/note"
+    // The port answers 202 at once and the call is made after: Claude doesn't wait for it, as an HTTP
     // hook can't be async, and a SessionEnd hook has 1.5 s.
     bool answer_first;
 };

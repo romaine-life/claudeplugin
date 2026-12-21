@@ -56,7 +56,8 @@ STATUS enum status claudeplugin_write(str folder, struct error *err) {
         }
         st = platform_dir_create_all(platform_path_parent(buf_str(&path)), err);
         if (st == status_ok) {
-            st = platform_file_replace(buf_str(&path), buf_str(&bytes), err);
+            // Not synced: read and compared at each session's start, so made again if lost.
+            st = platform_file_replace_unsynced(buf_str(&path), buf_str(&bytes), err);
         }
     }
     buf_drop(&bytes);

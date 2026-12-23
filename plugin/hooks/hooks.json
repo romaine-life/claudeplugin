@@ -52,7 +52,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^AskUserQuestion$",
+        "matcher": "^mcp__ix__ask$",
         "hooks": [
           {
             "type": "http",
@@ -103,7 +103,7 @@
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "^AskUserQuestion$",
+        "matcher": "^mcp__ix__ask$",
         "hooks": [
           {
             "type": "http",
